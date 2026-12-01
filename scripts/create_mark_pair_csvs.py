@@ -6,6 +6,7 @@ It creates two selections:
 - a smaller sample set for testing purposes. It is a subset of the full set.
 """
 
+from datetime import date
 from pathlib import Path
 import os
 import random
@@ -14,16 +15,17 @@ import pandas as pd
 import confidence
 
 # Paramter and output settings.
-database_file = "database.csv"
-h0_pairs_file = "h0_pairs.csv"
-h1_pairs_file = "h1_pairs.csv"
+current_date = date.today()
+database_file = f"{current_date}_database.csv"
+h0_pairs_file = f"{current_date}_h0_pairs.csv"
+h1_pairs_file = f"{current_date}_h1_pairs.csv"
 N_PER_WEAPON_TYPE = 1000
 
 # A sample will be generated; this can serve as a test set to investigate if a new scorer
 # (significantly) changes the resulting LR system.
-sample_file = "sample.csv"
+sample_file = f"{current_date}_sample.csv"
 N_SAMPLE_PER_HYP_PER_TYPE = 9
-samples = []
+samples = [] # Collect the mark pairs for the sample in a list, so we can put H0 and H1 pairs in the same file.
 
 # Read disk_path from 'local.yaml'
 base_path = Path(os.path.dirname(os.path.abspath(__file__)))
@@ -64,14 +66,11 @@ def parse_entry(casing_path):
     weapon_id = local_casing_path.split(os.sep)[3]
     mark_id = local_casing_path.split(os.sep)[4]
 
-    # Not having a breech face is only allowed for the 9mm knal dataset.
     has_breech_face = has_tool_entry(casing_path, "breech_face")
-    if not has_breech_face and database != "9mm_knal":
-        return None
-
-    # Not have a firing pin mark is not allowed.
     has_firing_pin = has_tool_entry(casing_path, "firing_pin")
-    if not has_firing_pin:
+
+    # Each mark should have either breech_face or firing_pin.
+    if not (has_breech_face or has_firing_pin):
         return None
 
     mat = get_material(casing_path)
@@ -166,7 +165,8 @@ with open(h0_pairs_file, "a") as f:
         for weapon_id in sampled_weapon_ids:
             # Find in all_marks the mark with the same weapon_id.
             mark = next((m for m in all_marks if m["weapon_id"] == weapon_id), None)
-            db_marks_to_compare.append(mark)
+            if mark is not None:
+                db_marks_to_compare.append(mark)
 
         for i, mark1 in enumerate(db_marks_to_compare):
             for j, mark2 in enumerate(db_marks_to_compare):
