@@ -1,3 +1,11 @@
+"""
+Script that reads all marks from a database folder on a disk.
+
+It creates two selections:
+- a full set that can be used to fit an LR system.
+- a smaller sample set for testing purposes. It is a subset of the full set.
+"""
+
 from pathlib import Path
 import os
 import random
@@ -5,6 +13,7 @@ import pandas as pd
 
 import confidence
 
+# Paramter and output settings.
 database_file = "database.csv"
 h0_pairs_file = "h0_pairs.csv"
 h1_pairs_file = "h1_pairs.csv"
@@ -71,7 +80,7 @@ def parse_entry(casing_path):
 
 
 # Read all bullet casing folders, and save them in a csv file called `database_file`.
-# Only do this is the `database_file` does not exist.
+# Only do this if the `database_file` does not exist.
 if not Path(database_file).exists():
     with open(database_file, "a") as f:
         for database in os.walk(Path(disk_path)):
@@ -106,6 +115,7 @@ def choose_index_given_materials(materials):
     return (index1, index2)
 
 
+# Keep track of marks added, to select the same marks when making different source pairs.
 all_marks = []
 with open(h1_pairs_file, "a") as f:
     f.write("Weapon1,Weapon2,Material1,Material2,hypothesis\n")
@@ -115,12 +125,16 @@ with open(h1_pairs_file, "a") as f:
         db_subset = db[db["database"] == database]
         for weapon_id in db_subset["weapon_id"].unique():
             marks = db_subset[db_subset["weapon_id"] == weapon_id]
+
+            # We need at least two marks to create a pair.
+            if len(marks) <= 1:
+                continue
+
             mark_ids = marks["mark_id"].tolist()
-            # Materials
             materials = marks["material"].tolist()
+
             i1, i2 = choose_index_given_materials(materials)
             m1 = marks.iloc[i1]
-            # Do not choose the same mark_id for m2, so we remove it from the list of marks.
             m2 = marks.iloc[i2]
 
             all_marks.append(random.choice([m1, m2]))
@@ -149,12 +163,10 @@ with open(h0_pairs_file, "a") as f:
             sampled_weapon_ids = random.sample(list(weapon_ids), N_PER_WEAPON_TYPE)
 
         print(f"Database: {database}, Sampled weapon_ids: {len(sampled_weapon_ids)} / {len(weapon_ids)}")
-        # For each sampled weapon_id, we pick one mark_id randomly, but set.
         for weapon_id in sampled_weapon_ids:
             # Find in all_marks the mark with the same weapon_id.
             mark = next((m for m in all_marks if m["weapon_id"] == weapon_id), None)
-            if mark is not None:
-                db_marks_to_compare.append(mark)
+            db_marks_to_compare.append(mark)
 
         for i, mark1 in enumerate(db_marks_to_compare):
             for j, mark2 in enumerate(db_marks_to_compare):
