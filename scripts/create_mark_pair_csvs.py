@@ -17,8 +17,7 @@ import confidence
 # Parameter and output settings.
 current_date = date.today()
 database_file = f"{current_date}_database.csv"
-h0_pairs_file = f"{current_date}_h0_pairs.csv"
-h1_pairs_file = f"{current_date}_h1_pairs.csv"
+output_file = f"{current_date}_full.csv"
 N_PER_WEAPON_TYPE = 1000
 
 # A sample will be generated; this can serve as a test set to investigate if a new scorer
@@ -116,7 +115,7 @@ def choose_index_given_materials(materials):
 
 # Keep track of marks added, to select the same marks when making different source pairs.
 all_marks = []
-with open(h1_pairs_file, "a") as f:
+with open(output_file, "w+") as f:
     f.write("Weapon1,Weapon2,Material1,Material2,hypothesis\n")
     for database in db["database"].unique():
         added_to_sample = 0
@@ -142,10 +141,6 @@ with open(h1_pairs_file, "a") as f:
             if added_to_sample < N_SAMPLE_PER_HYP_PER_TYPE:
                 samples.append(f"{m1['path']},{m2['path']},{materials[i1]},{materials[i2]},1\n")
                 added_to_sample += 1
-
-
-with open(h0_pairs_file, "a") as f:
-    f.write("Weapon1,Weapon2,Material1,Material2,hypothesis\n")
 
     total_h0_count = 0
 
