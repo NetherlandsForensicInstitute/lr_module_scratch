@@ -240,3 +240,4 @@ api.pid
 .testmondata-wal
 .testmondata-shm
 scripts/local.yaml
+scripts/*.csv
