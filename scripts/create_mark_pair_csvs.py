@@ -14,7 +14,7 @@ import pandas as pd
 
 import confidence
 
-# Paramter and output settings.
+# Parameter and output settings.
 current_date = date.today()
 database_file = f"{current_date}_database.csv"
 h0_pairs_file = f"{current_date}_h0_pairs.csv"
@@ -25,7 +25,7 @@ N_PER_WEAPON_TYPE = 1000
 # (significantly) changes the resulting LR system.
 sample_file = f"{current_date}_sample.csv"
 N_SAMPLE_PER_HYP_PER_TYPE = 9
-samples = [] # Collect the mark pairs for the sample in a list, so we can put H0 and H1 pairs in the same file.
+samples = []  # Collect the mark pairs for the sample in a list, so we can put H0 and H1 pairs in the same file.
 
 # Read disk_path from 'local.yaml'
 base_path = Path(os.path.dirname(os.path.abspath(__file__)))
@@ -150,7 +150,8 @@ with open(h0_pairs_file, "a") as f:
     total_h0_count = 0
 
     for database in db["database"].unique():
-        added_to_sample = 0
+        # Keep track of the comparisons, so we can pick a sample at the end.
+        compared_casings = []
 
         db_marks_to_compare = list()
 
@@ -172,15 +173,15 @@ with open(h0_pairs_file, "a") as f:
             for j, mark2 in enumerate(db_marks_to_compare):
                 if i >= j:
                     continue
-                f.write(f"{mark1['path']},{mark2['path']},{mark1['material']},{mark2['material']},0\n")
-                total_h0_count += 1
 
-                if added_to_sample < N_SAMPLE_PER_HYP_PER_TYPE:
-                    samples.append(f"{mark1['path']},{mark2['path']},{mark1['material']},{mark2['material']},0\n")
-                    added_to_sample += 1
+                comp_str = f"{mark1['path']},{mark2['path']},{mark1['material']},{mark2['material']},0\n"
+                compared_casings.append(comp_str)
+                f.write(comp_str)
 
-    print(total_h0_count)
+        samples += random.sample(compared_casings, N_SAMPLE_PER_HYP_PER_TYPE)
 
 with open(sample_file, "a") as f:
+    f.write("Weapon1,Weapon2,Material1,Material2,hypothesis\n")
+
     for s in samples:
         f.write(s)
