@@ -156,7 +156,6 @@ cmc_lrsystem:
       # Bound the LLRs using the Invariance Verification method.
       bounder: iv_bounder
 
-
 ###########
 # Outputs #
 ###########
@@ -169,6 +168,12 @@ as_outputs:
       - cllr
       - cllr_min
       - devpav
+      - name: cllr_weighted_0.1
+        method: cllr
+        h1_weight: 0.1
+      - name: cllr_weighted_0.9
+        method: cllr
+        h1_weight: 0.9
   - pav
   - ece
   - lr_histogram
@@ -181,13 +186,18 @@ as_outputs:
   - score_to_llr
   - score_distribution
 
-
 cmc_outputs:
   - method: metrics
     columns:
       - cllr
       - cllr_min
       - devpav
+      - name: cllr_weighted_0.1
+        method: cllr
+        h1_weight: 0.1
+      - name: cllr_weighted_0.9
+        method: cllr
+        h1_weight: 0.9
   - pav
   - ece
   - lr_histogram
