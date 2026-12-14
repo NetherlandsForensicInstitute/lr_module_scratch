@@ -1,4 +1,4 @@
-# Full LR models for all mark types on the `all_types` data set (2026-Q4).
+# Full LR models for all mark types on the `2026-12-02` data set (2026-Q4).
 #
 # This file contains the full model for each of the three mark types, as one experiment per mark type. The results
 # for each mark type are written to a subdirectory named after the experiment.
@@ -14,9 +14,9 @@
 # assessed with 3-fold cross-validation over source pairs, after which the model is saved for application in casework.
 output_path: output/${timestamp}_full_models
 
-input_file_as: data/2026-Q4/all_types/aperture_shear.csv
-input_file_bf: data/2026-Q4/all_types/breech_face_impression.csv
-input_file_fp: data/2026-Q4/all_types/firing_pin_impression.csv
+input_file_as: data/2026-Q4/2026-12-02/aperture_shear.csv
+input_file_bf: data/2026-Q4/2026-12-02/breech_face_impression.csv
+input_file_fp: data/2026-Q4/2026-12-02/firing_pin_impression.csv
 
 filter:
   method: pipeline
@@ -168,12 +168,12 @@ as_outputs:
       - cllr
       - cllr_min
       - devpav
-      - name: cllr_weighted_0.1
+      - name: cllr_weighted_h2
         method: cllr
-        h1_weight: 0.1
-      - name: cllr_weighted_0.9
+        h1_weight: 0
+      - name: cllr_weighted_h1
         method: cllr
-        h1_weight: 0.9
+        h1_weight: 1
   - pav
   - ece
   - lr_histogram
@@ -192,12 +192,12 @@ cmc_outputs:
       - cllr
       - cllr_min
       - devpav
-      - name: cllr_weighted_0.1
+      - name: cllr_weighted_h2
         method: cllr
-        h1_weight: 0.1
-      - name: cllr_weighted_0.9
+        h1_weight: 0
+      - name: cllr_weighted_h1
         method: cllr
-        h1_weight: 0.9
+        h1_weight: 1
   - pav
   - ece
   - lr_histogram
