@@ -30,11 +30,9 @@ filter:
         type: columns_equal
         column1: Type1
         column2: Type2
-
     source_repeat_filter:
       method: lrmodule.content_filter.SourcePairRepeatFilter
       repeat: 1
-
     combine_materials:
       method: lrmodule.helpers.CombineMaterials
 
@@ -101,10 +99,11 @@ as_lrsystem:
     steps:
       # Ensure that the model can only be used on input data of the same type and dimensions as the training data.
       validate_data: validate_feature_data_type
-      # Transform the CCF score from [-1, 1] to the log10-odds scale.
+      # Save the untransformed CCF score for the score-distribution plot.
       save_features:
         method: save_features
         save_as: score
+      # Transform the CCF score from [-1, 1] to the log10-odds scale.
       transform:
         method: lrmodule.helpers.transform_marktype_ccf
       bootstrap:
@@ -199,6 +198,8 @@ by_type_outputs: &by_type_outputs
   - ece
   - llr_interval
   - lr_histogram
+  - method: metrics
+    columns: *metrics_columns
 
 # Outputs of the cross-validation experiments. The aperture-shear list additionally contains the
 # score_to_llr/score_distribution plots. `save_model` is deliberately not included here: under `setup: splits`
