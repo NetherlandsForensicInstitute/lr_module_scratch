@@ -35,6 +35,9 @@ filter:
       method: lrmodule.content_filter.SourcePairRepeatFilter
       repeat: 1
 
+    combine_materials:
+      method: lrmodule.helpers.CombineMaterials
+
 ##################
 # Data providers #
 ##################
@@ -51,6 +54,8 @@ as_data:
   extra_fields:
     - Type1
     - Type2
+    - Material1
+    - Material2
 
 # The breech-face and firing-pin providers differ only in their input file.
 cmc_data_template: &cmc_data_template
@@ -65,6 +70,8 @@ cmc_data_template: &cmc_data_template
   extra_fields:
     - Type1
     - Type2
+    - Material1
+    - Material2
 
 bf_data:
   <<: *cmc_data_template
@@ -214,6 +221,9 @@ as_outputs:
   - method: by_category
     category_field: Type1
     output: *by_type_outputs
+  - method: by_category
+    category_field: MaterialCombination
+    output: *by_type_outputs
 
 cmc_outputs:
   - method: metrics
@@ -229,6 +239,9 @@ cmc_outputs:
   # Breakdown by weapon type (Type1; the filter above ensures Type1 == Type2).
   - method: by_category
     category_field: Type1
+    output: *by_type_outputs
+  - method: by_category
+    category_field: MaterialCombination
     output: *by_type_outputs
 
 # Output of the `*_full_fit` experiments: fit on all data and write the resulting system to `model.pkl`.

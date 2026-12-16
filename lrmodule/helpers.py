@@ -1,7 +1,9 @@
 import logging
 
 import numpy as np
+from lir import InstanceData, Transformer
 from lir.aggregation import Aggregation, AggregationData
+from lir.util import check_type
 
 LOG = logging.getLogger(__name__)
 
@@ -63,3 +65,41 @@ class FullFitLRSystem(Aggregation):
             data.get_full_fit_lrsystem()
         else:
             LOG.warning(f"No full-data-fitted model factory available for run `{data.run_name}`.")
+
+
+class CombineMaterials(Transformer):
+    """Combine the materials of both instances in a pair into a single category.
+
+    The materials are sorted before they are joined, so that a comparison of, for example, a brass casing with a
+    nickel casing results in the same ``MaterialCombination`` regardless of which casing is ``Material1``. This
+    keeps the number of categories limited to the actual material combinations (e.g. ``Brass-Brass``,
+    ``Brass-Nickel`` and ``Nickel-Nickel``) instead of all ordered pairs.
+    """
+
+    def apply[DataType: InstanceData](self, instances: DataType) -> DataType:
+        """
+        Add a ``MaterialCombination`` field based on ``Material1`` and ``Material2``.
+
+        Parameters
+        ----------
+        instances : InstanceData
+            The dataset to transform. Must have ``Material1`` and ``Material2`` fields, which can be added with the
+            ``extra_fields`` option of the CSV data provider.
+
+        Returns
+        -------
+        InstanceData
+            A copy of the dataset with an additional ``MaterialCombination`` field.
+        """
+        material1 = check_type(np.ndarray, getattr(instances, "Material1", None), "`Material1` is required")
+        material2 = check_type(np.ndarray, getattr(instances, "Material2", None), "`Material2` is required")
+
+        if material1.shape != material2.shape:
+            raise ValueError(
+                f"`Material1` and `Material2` must have the same shape: {material1.shape} != {material2.shape}"
+            )
+
+        combinations = np.sort(np.column_stack((material1.astype(str), material2.astype(str))), axis=1)
+        material_combination = combinations[:, 0] + "-" + combinations[:, 1]
+
+        return instances.replace(MaterialCombination=material_combination)
