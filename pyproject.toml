@@ -17,6 +17,7 @@ dependencies = [
     "pandas",
     "pytest-randomly",
     "seaborn>=0.13.2",
+    "statsmodels",
 ]
 
 [project.urls]
