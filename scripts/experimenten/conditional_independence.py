@@ -16,10 +16,11 @@ bf_data = pd.read_csv(bf_lrs_path)
 fp_data = pd.read_csv(fp_lrs_path)
 as_data = pd.read_csv(as_lrs_path)
 
-#  Merge score results for each pair of types of traces
+#  Merge results for each pair of types of traces
 bf_fp_data_merged = pd.merge(bf_data, fp_data, on=["source_ids.0", "source_ids.1"], how="inner")
 bf_as_data_merged = pd.merge(bf_data, as_data, on=["source_ids.0", "source_ids.1"], how="inner")
 fp_as_data_merged = pd.merge(fp_data, as_data, on=["source_ids.0", "source_ids.1"], how="inner")
+
 # Add cmc/n column for BF and FP
 bf_fp_data_merged["cmc/n bf"] = bf_fp_data_merged["features.0_x"] / bf_fp_data_merged["features.1_x"]
 bf_fp_data_merged["cmc/n fp"] = bf_fp_data_merged["features.0_y"] / bf_fp_data_merged["features.1_y"]
@@ -54,12 +55,12 @@ for no_bounds in [True, False]:
     if no_bounds:
         output_folder = Path("output/all_types_independence_filtered/lrs_unbound")
         output_folder.mkdir(exist_ok=True)
-        plot_conditional_results(bf_fp_data_merged, "mcmc.0_x", "mcmc.0_y", "BF LR", "FP LR", output_folder, "bf_fp_lrs")
-        plot_conditional_results(bf_as_data_merged, "mcmc.0", "bootstrap.1", "BF LR", "AS LR", output_folder, "bf_as_lrs")
-        plot_conditional_results(fp_as_data_merged, "mcmc.0", "bootstrap.1", "FP LR", "AS LR", output_folder, "fp_as_lrs")
+        plot_conditional_results(bf_fp_data_merged, "mcmc.0_x", "mcmc.0_y", "BF LLR", "FP LLR", output_folder, "bf_fp_lrs")
+        plot_conditional_results(bf_as_data_merged, "mcmc.0", "bootstrap.1", "BF LLR", "AS LLR", output_folder, "bf_as_lrs")
+        plot_conditional_results(fp_as_data_merged, "mcmc.0", "bootstrap.1", "FP LLR", "AS LLR", output_folder, "fp_as_lrs")
     else:
         output_folder = Path("output/all_types_independence_filtered/lrs_bound")
         output_folder.mkdir(exist_ok=True)
-        plot_conditional_results(bf_fp_data_merged, "bounder.0_x", "bounder.0_y", "BF LR", "FP LR", output_folder, "bf_fp_lrs")
-        plot_conditional_results(bf_as_data_merged, "bounder.0", "bootstrap.1", "BF LR", "AS LR", output_folder, "bf_as_lrs")
-        plot_conditional_results(fp_as_data_merged, "bounder.0", "bootstrap.1", "FP LR", "AS LR", output_folder, "fp_as_lrs")
+        plot_conditional_results(bf_fp_data_merged, "bounder.0_x", "bounder.0_y", "BF LLR", "FP LLR", output_folder, "bf_fp_lrs")
+        plot_conditional_results(bf_as_data_merged, "bounder.0_x", "bounder.1_y", "BF LLR", "AS LLR", output_folder, "bf_as_lrs")
+        plot_conditional_results(fp_as_data_merged, "bounder.0_x", "bounder.1_y", "FP LLR", "AS LLR", output_folder, "fp_as_lrs")
