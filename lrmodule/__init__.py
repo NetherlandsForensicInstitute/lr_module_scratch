@@ -72,7 +72,7 @@ def get_validation_experiment(model_name: str, training_data_path: Path, output_
         "input_file_path": str(training_data_path),
     }
     cfg = confidence.Configuration(confidence.loadf(yaml_file), yaml_update)
-    exps, _ = initialize_experiments(cfg)
+    exps = initialize_experiments(cfg).experiments
     exps["model"].run()
 
     output_folder = output_path / "model"
