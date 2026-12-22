@@ -66,7 +66,7 @@ def get_validation_experiment(model_name: str, training_data_path: Path, output_
     validation, which lir writes to `output_path`, is also copied into this folder so that the model folder is
     self-contained.
     """
-    yaml_file = Path(__file__).parent / "models" / model_name / "validation.yaml"
+    yaml_file = Path(__file__).parent / "yamls" / model_name / "validation.yaml"
     yaml_update = {
         "output_path": str(output_path),
         "input_file_path": str(training_data_path),
