@@ -13,7 +13,7 @@ readme = "README.md"
 license = {text = "Apache Software License 2.0"}
 
 dependencies = [
-    "lir==1.10",
+    "lir==1.11.0",
     "pandas",
     "pytest-randomly",
     "seaborn>=0.13.2",
